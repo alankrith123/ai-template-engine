@@ -1,12 +1,15 @@
 """Request and response models for the projects API."""
 
-from datetime import datetime
-from typing import Literal
+from datetime import datetime, timezone
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
 Length = Literal["short", "medium", "long"]
 OutputFormat = Literal["docx", "pptx"]
+
+# SQLite drops the timezone; stored values are UTC, so mark them as such for the browser.
+UTCDateTime = Annotated[datetime, AfterValidator(lambda d: d if d.tzinfo else d.replace(tzinfo=timezone.utc))]
 
 
 class ORMModel(BaseModel):
@@ -52,7 +55,7 @@ class SectionOut(ORMModel, SectionBase):
     citations: list[Citation]
     status: str
     error: str | None
-    generated_at: datetime | None
+    generated_at: UTCDateTime | None
 
 
 class SectionOrder(BaseModel):
@@ -70,7 +73,7 @@ class DocumentOut(ORMModel):
     status: str
     error: str | None
     chunk_count: int
-    created_at: datetime
+    created_at: UTCDateTime
 
 
 class ExportOut(ORMModel):
@@ -78,7 +81,7 @@ class ExportOut(ORMModel):
     format: str
     filename: str
     size_bytes: int
-    created_at: datetime
+    created_at: UTCDateTime
 
 
 # ---------- projects ----------
@@ -101,8 +104,8 @@ class ProjectSummary(ORMModel):
     id: str
     name: str
     description: str
-    created_at: datetime
-    updated_at: datetime
+    created_at: UTCDateTime
+    updated_at: UTCDateTime
     document_count: int
     section_count: int
     generated_count: int
@@ -114,8 +117,8 @@ class ProjectOut(ORMModel):
     description: str
     tone: str
     output_formats: list[str]
-    created_at: datetime
-    updated_at: datetime
+    created_at: UTCDateTime
+    updated_at: UTCDateTime
     sections: list[SectionOut]
     documents: list[DocumentOut]
     exports: list[ExportOut]

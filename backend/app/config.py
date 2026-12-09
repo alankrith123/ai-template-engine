@@ -52,13 +52,6 @@ class Settings(BaseSettings):
         """Folder holding one project's uploads, search index and exports."""
         return self.storage_dir / "projects" / project_id
 
-    @property
-    def uploads_dir(self) -> Path:
-        return self.storage_dir / "uploads"
-
-    @property
-    def exports_dir(self) -> Path:
-        return self.storage_dir / "exports"
 
 
 @lru_cache

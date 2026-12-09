@@ -1,3 +1,4 @@
+import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -7,7 +8,8 @@ from app.api import documents, exports, generation, projects
 from app.config import settings
 from app.core.indexing import fail_interrupted_documents, reset_interrupted_sections
 from app.db import init_db
-from app.routers import export, generate, template, upload
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
 
 @asynccontextmanager
@@ -20,8 +22,8 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(
     title=settings.app_name,
-    description="AI-powered document generation with citations",
-    version="1.1.0",
+    description="Turn documents into cited reports and slide decks.",
+    version="2.0.0",
     lifespan=lifespan,
 )
 
@@ -33,26 +35,15 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Storage folders for uploads and exports. Files are served only through the API
-# (export downloads), never as a public static folder.
-settings.uploads_dir.mkdir(parents=True, exist_ok=True)
-settings.exports_dir.mkdir(parents=True, exist_ok=True)
-
 app.include_router(projects.router, prefix="/api")
 app.include_router(documents.router, prefix="/api")
 app.include_router(generation.router, prefix="/api")
 app.include_router(exports.router, prefix="/api")
 
-# Original hackathon endpoints (single shared workspace). Kept until the new UI replaces them.
-app.include_router(upload.router, prefix="/api", tags=["upload"])
-app.include_router(template.router, prefix="/api", tags=["template"])
-app.include_router(generate.router, prefix="/api", tags=["generate"])
-app.include_router(export.router, prefix="/api", tags=["export"])
-
 
 @app.get("/")
 async def root():
-    return {"message": f"{settings.app_name} API", "version": app.version}
+    return {"message": f"{settings.app_name} API", "version": app.version, "docs": "/docs"}
 
 
 @app.get("/health")

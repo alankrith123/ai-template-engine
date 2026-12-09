@@ -1,141 +1,171 @@
-'use client'
+"use client";
 
-import { FileText, Upload, MessageSquare, Eye, Download } from 'lucide-react'
-import Link from 'next/link'
+import { useState } from "react";
+import Link from "next/link";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { FileStack, FileText, ListTree, MoreHorizontal, Plus, Quote, Sparkles, Trash2, UploadCloud } from "lucide-react";
+import { toast } from "sonner";
+import { NewProjectDialog } from "@/components/projects/new-project-dialog";
+import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
+import { Menu, MenuItem } from "@/components/ui/menu";
+import { Card, Skeleton } from "@/components/ui/primitives";
+import { api, type ProjectSummary } from "@/lib/api";
+import { timeAgo } from "@/lib/utils";
 
-export default function HomePage() {
+export default function ProjectsPage() {
+  const [creating, setCreating] = useState(false);
+  const { data: projects, isLoading, error } = useQuery({ queryKey: ["projects"], queryFn: api.listProjects });
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      {/* Hero Section */}
-      <div className="text-center mb-16">
-        <h1 className="text-4xl font-bold text-gray-900 mb-4">
-          AI Template Engine
-        </h1>
-        <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-          Transform your documents into structured reports with AI-powered content generation, 
-          automatic citations, and professional formatting.
-        </p>
+    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Projects</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Turn your documents into cited reports and slide decks.</p>
+        </div>
+        <Button onClick={() => setCreating(true)}>
+          <Plus className="h-4 w-4" /> New project
+        </Button>
       </div>
 
-      {/* Features Grid */}
-      <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 mb-16">
-        <div className="card text-center">
-          <Upload className="w-12 h-12 text-primary-600 mx-auto mb-4" />
-          <h3 className="text-lg font-semibold mb-2">Multi-format Upload</h3>
-          <p className="text-gray-600 text-sm">
-            Support for PDF, PPTX, Excel, images, audio, and video files
-          </p>
+      {isLoading ? (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {[0, 1, 2].map((i) => (
+            <Skeleton key={i} className="h-40 rounded-xl" />
+          ))}
         </div>
-
-        <div className="card text-center">
-          <MessageSquare className="w-12 h-12 text-primary-600 mx-auto mb-4" />
-          <h3 className="text-lg font-semibold mb-2">Template Chat</h3>
-          <p className="text-gray-600 text-sm">
-            Edit document templates using natural language instructions
-          </p>
+      ) : error ? (
+        <Card className="p-6 text-sm">
+          <p className="font-medium text-danger">Couldn&apos;t load your projects.</p>
+          <p className="mt-1 text-muted-foreground">{(error as Error).message}</p>
+        </Card>
+      ) : projects && projects.length > 0 ? (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {projects.map((p) => (
+            <ProjectCard key={p.id} project={p} />
+          ))}
+          <button
+            onClick={() => setCreating(true)}
+            className="flex min-h-40 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border text-sm text-muted-foreground transition-colors hover:border-brand/50 hover:text-foreground"
+          >
+            <Plus className="h-5 w-5" /> New project
+          </button>
         </div>
+      ) : (
+        <Welcome onCreate={() => setCreating(true)} />
+      )}
 
-        <div className="card text-center">
-          <FileText className="w-12 h-12 text-primary-600 mx-auto mb-4" />
-          <h3 className="text-lg font-semibold mb-2">AI Generation</h3>
-          <p className="text-gray-600 text-sm">
-            Generate content with automatic citations and fact verification
-          </p>
-        </div>
-
-        <div className="card text-center">
-          <Download className="w-12 h-12 text-primary-600 mx-auto mb-4" />
-          <h3 className="text-lg font-semibold mb-2">Export Formats</h3>
-          <p className="text-gray-600 text-sm">
-            Download as Word documents or PowerPoint presentations
-          </p>
-        </div>
-      </div>
-
-      {/* Quick Start */}
-      <div className="card max-w-4xl mx-auto">
-        <h2 className="text-2xl font-bold text-gray-900 mb-6 text-center">
-          Quick Start Guide
-        </h2>
-        
-        <div className="grid md:grid-cols-4 gap-6">
-          <div className="text-center">
-            <div className="w-8 h-8 bg-primary-600 text-white rounded-full flex items-center justify-center mx-auto mb-3 font-bold">
-              1
-            </div>
-            <h3 className="font-semibold mb-2">Upload Files</h3>
-            <p className="text-sm text-gray-600">Upload your source documents</p>
-            <Link href="/upload" className="btn btn-primary mt-3 inline-block">
-              Upload
-            </Link>
-          </div>
-
-          <div className="text-center">
-            <div className="w-8 h-8 bg-primary-600 text-white rounded-full flex items-center justify-center mx-auto mb-3 font-bold">
-              2
-            </div>
-            <h3 className="font-semibold mb-2">Edit Template</h3>
-            <p className="text-sm text-gray-600">Customize your document structure</p>
-            <Link href="/chat" className="btn btn-primary mt-3 inline-block">
-              Chat
-            </Link>
-          </div>
-
-          <div className="text-center">
-            <div className="w-8 h-8 bg-primary-600 text-white rounded-full flex items-center justify-center mx-auto mb-3 font-bold">
-              3
-            </div>
-            <h3 className="font-semibold mb-2">Preview</h3>
-            <p className="text-sm text-gray-600">Review generated content</p>
-            <Link href="/preview" className="btn btn-primary mt-3 inline-block">
-              Preview
-            </Link>
-          </div>
-
-          <div className="text-center">
-            <div className="w-8 h-8 bg-primary-600 text-white rounded-full flex items-center justify-center mx-auto mb-3 font-bold">
-              4
-            </div>
-            <h3 className="font-semibold mb-2">Download</h3>
-            <p className="text-sm text-gray-600">Export as DOCX or PPTX</p>
-            <button className="btn btn-primary mt-3" disabled>
-              <Download className="w-4 h-4 mr-2" />
-              Export
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Demo Flow */}
-      <div className="mt-16 text-center">
-        <h2 className="text-2xl font-bold text-gray-900 mb-4">
-          Demo Flow
-        </h2>
-        <div className="bg-gray-100 rounded-lg p-6 max-w-4xl mx-auto">
-          <div className="space-y-4 text-left">
-            <div className="flex items-start space-x-3">
-              <span className="flex-shrink-0 w-6 h-6 bg-green-500 text-white rounded-full flex items-center justify-center text-sm">✓</span>
-              <span>Upload PDF + PPTX + Excel files</span>
-            </div>
-            <div className="flex items-start space-x-3">
-              <span className="flex-shrink-0 w-6 h-6 bg-green-500 text-white rounded-full flex items-center justify-center text-sm">✓</span>
-              <span>Chat: "Add Executive Summary. Tone formal. Output DOCX + PPTX."</span>
-            </div>
-            <div className="flex items-start space-x-3">
-              <span className="flex-shrink-0 w-6 h-6 bg-green-500 text-white rounded-full flex items-center justify-center text-sm">✓</span>
-              <span>Preview shows executive summary with footnotes [^1], [^2], [^3]</span>
-            </div>
-            <div className="flex items-start space-x-3">
-              <span className="flex-shrink-0 w-6 h-6 bg-green-500 text-white rounded-full flex items-center justify-center text-sm">✓</span>
-              <span>Chat: "Change Market Overview → Customer Segments, 150 words"</span>
-            </div>
-            <div className="flex items-start space-x-3">
-              <span className="flex-shrink-0 w-6 h-6 bg-green-500 text-white rounded-full flex items-center justify-center text-sm">✓</span>
-              <span>Download structured DOCX report + PPTX slides</span>
-            </div>
-          </div>
-        </div>
-      </div>
+      <NewProjectDialog open={creating} onClose={() => setCreating(false)} />
     </div>
-  )
+  );
+}
+
+function ProjectCard({ project }: { project: ProjectSummary }) {
+  const queryClient = useQueryClient();
+  const [confirming, setConfirming] = useState(false);
+  const remove = useMutation({
+    mutationFn: () => api.deleteProject(project.id),
+    onSuccess: () => {
+      queryClient.setQueryData<ProjectSummary[]>(["projects"], (list) => list?.filter((p) => p.id !== project.id));
+      toast.success(`Deleted ${project.name}`);
+    },
+    onError: (e: Error) => toast.error("Couldn't delete", { description: e.message }),
+  });
+  const progress = project.section_count ? project.generated_count / project.section_count : 0;
+
+  return (
+    <Card className="group relative flex flex-col p-5 transition-shadow hover:shadow-md">
+      <Link href={`/projects/${project.id}`} className="absolute inset-0 rounded-xl" aria-label={`Open ${project.name}`} />
+      <div className="flex items-start gap-3">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand">
+          <FileStack className="h-4 w-4" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h3 className="truncate font-semibold">{project.name}</h3>
+          <p className="text-xs text-muted-foreground">Updated {timeAgo(project.updated_at)}</p>
+        </div>
+        <div className="relative z-10">
+          <Menu
+            trigger={({ toggle }) => (
+              <Button variant="ghost" size="icon-sm" onClick={toggle} aria-label="Project actions">
+                <MoreHorizontal className="h-4 w-4" />
+              </Button>
+            )}
+          >
+            {(close) => (
+              <MenuItem danger icon={<Trash2 />} onClick={() => (close(), setConfirming(true))}>
+                Delete project
+              </MenuItem>
+            )}
+          </Menu>
+        </div>
+      </div>
+      <p className="mt-3 line-clamp-2 min-h-10 text-sm text-muted-foreground">{project.description || "No description"}</p>
+      <div className="mt-4 flex items-center gap-4 text-xs text-muted-foreground">
+        <span className="flex items-center gap-1">
+          <FileText className="h-3.5 w-3.5" /> {project.document_count} sources
+        </span>
+        <span className="flex items-center gap-1">
+          <ListTree className="h-3.5 w-3.5" /> {project.generated_count}/{project.section_count} written
+        </span>
+      </div>
+      <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted">
+        <div className="h-full rounded-full bg-brand transition-all" style={{ width: `${Math.round(progress * 100)}%` }} />
+      </div>
+
+      <Dialog
+        open={confirming}
+        onClose={() => setConfirming(false)}
+        title={`Delete "${project.name}"?`}
+        description="Its uploaded files, outline, written sections and exports are removed for good."
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setConfirming(false)}>
+              Cancel
+            </Button>
+            <Button variant="danger" loading={remove.isPending} onClick={() => remove.mutate(undefined, { onSettled: () => setConfirming(false) })}>
+              Delete
+            </Button>
+          </>
+        }
+      />
+    </Card>
+  );
+}
+
+function Welcome({ onCreate }: { onCreate: () => void }) {
+  const steps = [
+    { icon: UploadCloud, title: "Upload sources", text: "PDFs, Word, PowerPoint, Excel or text. They're indexed for search." },
+    { icon: ListTree, title: "Shape the outline", text: "Start from a template, edit it, or ask the AI in plain English." },
+    { icon: Sparkles, title: "Write with citations", text: "Each section is written from your sources, every claim cited." },
+    { icon: Quote, title: "Export", text: "Download a Word report or a slide deck with references." },
+  ];
+  return (
+    <Card className="overflow-hidden">
+      <div className="bg-gradient-to-br from-brand-soft via-surface to-surface px-6 py-12 text-center sm:px-12">
+        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-brand text-brand-foreground shadow-lg shadow-brand/30">
+          <FileStack className="h-6 w-6" />
+        </span>
+        <h2 className="mt-5 text-2xl font-bold tracking-tight">Reports that cite their sources</h2>
+        <p className="mx-auto mt-2 max-w-xl text-muted-foreground">
+          Upload your documents, describe the report you need, and let a local or cloud LLM write it, section by section, with a citation behind every claim.
+        </p>
+        <Button size="lg" className="mt-6" onClick={onCreate}>
+          <Plus className="h-4 w-4" /> Create your first project
+        </Button>
+      </div>
+      <div className="grid gap-px border-t border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
+        {steps.map((s, i) => (
+          <div key={s.title} className="bg-surface p-5">
+            <div className="flex items-center gap-2 text-sm font-semibold">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-muted text-xs text-muted-foreground">{i + 1}</span>
+              <s.icon className="h-4 w-4 text-brand" /> {s.title}
+            </div>
+            <p className="mt-2 text-sm text-muted-foreground">{s.text}</p>
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
 }

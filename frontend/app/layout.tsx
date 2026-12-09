@@ -27,13 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-screen font-sans">
         <Providers>
-          <AppHeader
-            nav={[
-              { href: "/upload", label: "Upload" },
-              { href: "/chat", label: "Outline" },
-              { href: "/preview", label: "Preview" },
-            ]}
-          />
+          <AppHeader />
           <main>{children}</main>
         </Providers>
       </body>
