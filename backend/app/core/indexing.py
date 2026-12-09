@@ -10,7 +10,7 @@ from app.core.ingestion import IngestionError, ingestion_service
 from app.core.sources import location_from_metadata
 from app.core.vector_store import get_index
 from app.db import SessionLocal
-from app.models import Chunk, Document
+from app.models import Chunk, Document, Section
 
 logger = logging.getLogger(__name__)
 
@@ -65,5 +65,15 @@ def fail_interrupted_documents() -> int:
         stuck = db.scalars(select(Document).where(Document.status.in_(["queued", "processing"]))).all()
         for doc in stuck:
             doc.status, doc.error = "failed", "Interrupted by a server restart. Retry to process it again."
+        db.commit()
+        return len(stuck)
+
+
+def reset_interrupted_sections() -> int:
+    """Sections left 'generating' by a restart go back to their previous state."""
+    with SessionLocal() as db:
+        stuck = db.scalars(select(Section).where(Section.status == "generating")).all()
+        for section in stuck:
+            section.status = "done" if section.content.strip() else "empty"
         db.commit()
         return len(stuck)

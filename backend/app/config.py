@@ -2,6 +2,7 @@
 
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -22,10 +23,18 @@ class Settings(BaseSettings):
     # CORS_ORIGINS=["http://localhost:3000"]
     cors_origins: list[str] = ["http://localhost:3000", "http://127.0.0.1:3000"]
 
-    # Ollama (local LLM)
+    # LLM provider. "auto" uses Gemini when GEMINI_API_KEY is set, otherwise Ollama.
+    # "fake" is a scripted offline model for tests and demos.
+    llm_provider: Literal["auto", "ollama", "gemini", "fake"] = "auto"
+    llm_timeout_seconds: float = 120.0
+
+    # Ollama (local models)
     ollama_url: str = "http://localhost:11434"
     ollama_model: str = "gemma3"
-    llm_timeout_seconds: float = 120.0
+
+    # Google Gemini
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-2.5-flash"
 
     # Largest accepted upload, per file.
     max_upload_mb: int = 50
