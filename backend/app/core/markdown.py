@@ -67,7 +67,7 @@ def parse_inline(text: str) -> list[Run]:
     for i, run in enumerate(runs):
         if run.citation and i and not runs[i - 1].citation:
             runs[i - 1].text = runs[i - 1].text.rstrip()
-    return runs
+    return [r for r in runs if r.text]
 
 
 def plain_text(text: str, keep_citations: bool = True) -> str:

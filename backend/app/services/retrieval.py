@@ -285,5 +285,17 @@ class RetrievalService:
             self.index = faiss.IndexFlatIP(self.embedding_dim)
             self.chunk_metadata = []
 
-# Global retrieval service instance
-retrieval_service = RetrievalService()
+class _LazyRetrievalService:
+    """Creates the legacy index on first use, so start-up doesn't load a model for unused endpoints."""
+
+    _instance = None
+
+    def __getattr__(self, name):
+        if _LazyRetrievalService._instance is None:
+            model = settings.embedding_model if settings.embedding_model != "hashing" else "all-MiniLM-L6-v2"
+            _LazyRetrievalService._instance = RetrievalService(model)
+        return getattr(_LazyRetrievalService._instance, name)
+
+
+# Global retrieval service instance (legacy endpoints)
+retrieval_service = _LazyRetrievalService()

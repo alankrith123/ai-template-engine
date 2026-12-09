@@ -75,7 +75,9 @@ def resolve_citations(text: str, sources: list[RetrievedChunk]) -> tuple[str, li
         return "".join(dict.fromkeys(out))  # drop repeats like [1][1]
 
     resolved = _MARKER.sub(replace, text)
+    resolved = re.sub(r"(\[\^\d+\])(?:\s*\1)+", r"\1", resolved)  # [^2][^2] -> [^2]
     resolved = re.sub(r"[ \t]+(?=\[\^)", " ", resolved)  # tidy spaces before markers
+    resolved = re.sub(r"[ \t]+([.,;:!?])", r"\1", resolved)  # left behind by removed markers
     return resolved.strip(), citations
 
 

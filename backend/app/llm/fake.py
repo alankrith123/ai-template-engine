@@ -5,7 +5,7 @@ import json
 import re
 from collections.abc import AsyncIterator
 
-from app.llm.base import LLMStatus
+from app.llm.base import LLMError, LLMStatus
 
 
 class FakeProvider:
@@ -17,9 +17,12 @@ class FakeProvider:
     def __init__(self) -> None:
         self.replies: list[str] = []  # tests push replies here; used first-in, first-out
         self.prompts: list[str] = []
+        self.error: str | None = None  # set to make every call fail with this message
 
     def _reply(self, prompt: str, json_mode: bool) -> str:
         self.prompts.append(prompt)
+        if self.error:
+            raise LLMError(self.error)
         if self.replies:
             return self.replies.pop(0)
         if json_mode:

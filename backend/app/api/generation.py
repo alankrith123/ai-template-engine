@@ -116,9 +116,13 @@ async def generate_section(
     query = f"{section.title}. {section.focus}".strip()
     sources = retrieve(db, project.id, query, k=body.max_sources, document_ids=body.document_ids)
     if not sources:
+        # Broad sections ("Executive Summary", "Conclusion") often match nothing strongly:
+        # fall back to the best passages available rather than refusing.
+        sources = retrieve(db, project.id, query, k=body.max_sources, document_ids=body.document_ids, min_score=-1.0)
+    if not sources:
         raise HTTPException(
             status_code=422,
-            detail="None of your documents seem to cover this section. Adjust its focus or upload more sources.",
+            detail="No searchable text in the selected documents. Upload more sources or wait for processing to finish.",
         )
 
     prompt = build_section_prompt(project, section, sources)
