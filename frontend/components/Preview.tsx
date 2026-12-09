@@ -16,7 +16,7 @@ interface Template {
     }
   }>
   output_formats: string[]
-  metadata: object
+  metadata: Record<string, any>
 }
 
 interface SectionContent {
@@ -26,7 +26,9 @@ interface SectionContent {
     source_ref: string
     doc_id: string
     page_info: string
-    metadata: object
+    metadata: Record<string, any>
+    relevance_score?: number
+    source_snippet?: string
   }>
   plan?: object
 }
