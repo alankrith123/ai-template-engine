@@ -7,7 +7,7 @@ import os
 import pickle
 
 from app.config import settings
-from app.services.ingestion import DocumentChunk
+from app.core.ingestion import DocumentChunk
 
 class RetrievalService:
     """Handles document indexing and retrieval using FAISS."""

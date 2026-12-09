@@ -5,7 +5,7 @@ import os
 
 from app.config import settings
 from app.utils.file_utils import save_uploaded_file, get_file_type
-from app.services.ingestion import ingestion_service
+from app.core.ingestion import ingestion_service
 from app.services.retrieval import retrieval_service
 
 router = APIRouter()

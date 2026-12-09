@@ -27,6 +27,9 @@ class Settings(BaseSettings):
     ollama_model: str = "gemma3"
     llm_timeout_seconds: float = 120.0
 
+    # Largest accepted upload, per file.
+    max_upload_mb: int = 50
+
     # Sentence-transformers model used to embed document chunks.
     embedding_model: str = "all-MiniLM-L6-v2"
 

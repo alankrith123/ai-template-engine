@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_project, get_section
 from app.config import settings
+from app.core.vector_store import drop_index
 from app.db import get_db
 from app.models import Document, Project, Section
 from app.presets import PRESETS
@@ -89,6 +90,7 @@ def delete_project(project: Project = Depends(get_project), db: Session = Depend
     project_id = project.id
     db.delete(project)
     db.commit()
+    drop_index(project_id)
     shutil.rmtree(settings.project_dir(project_id), ignore_errors=True)
     return Response(status_code=204)
 
