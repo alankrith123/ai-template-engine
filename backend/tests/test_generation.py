@@ -95,3 +95,12 @@ def test_outline_assist_rejects_bad_replies(client, project, fake_llm):
     fake_llm.replies.append(json.dumps({"message": "Done", "sections": []}))
     assert client.post(f"/api/projects/{pid}/outline/assist", json={"instruction": "shorter"}).status_code == 502
     assert len(client.get(f"/api/projects/{pid}").json()["sections"]) == 5  # unchanged
+
+
+def test_stream_is_not_buffered_by_proxies(client, project_with_docs, fake_llm):
+    # Without no-transform, the Next.js proxy gzips the stream and delivers it all at once at the end.
+    with client.stream("POST", section_url(project_with_docs), json={}) as r:
+        assert r.headers["content-type"].startswith("text/event-stream")
+        assert "no-transform" in r.headers["cache-control"]
+        assert r.headers["x-accel-buffering"] == "no"
+        r.read()

@@ -129,7 +129,11 @@ function SectionBlock({
     const s = live?.sources.find((x) => x.number === n);
     return s ? { filename: s.filename, location: s.location } : undefined;
   };
-  const liveText = live?.text.replace(/\[(\d+(?:\s*,\s*\d+)*)\]/g, (_m, nums: string) =>
+  // Models sometimes open by repeating the section title; the saved text drops it, so hide it here too.
+  const liveBody = live?.text.replace(/^\s*[#*\s]*(.+?)[*:\s]*(\n|$)/, (line, first: string) =>
+    first.trim().toLowerCase() === section.title.toLowerCase() ? "" : line,
+  );
+  const liveText = liveBody?.replace(/\[(\d+(?:\s*,\s*\d+)*)\]/g, (_m, nums: string) =>
     nums
       .split(/\s*,\s*/)
       .map((n) => `[^${n}]`)
