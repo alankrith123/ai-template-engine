@@ -3,6 +3,7 @@ from fastapi.responses import JSONResponse
 from typing import List
 import os
 
+from app.config import settings
 from app.utils.file_utils import save_uploaded_file, get_file_type
 from app.services.ingestion import ingestion_service
 from app.services.retrieval import retrieval_service
@@ -111,8 +112,8 @@ async def get_upload_stats():
     return JSONResponse(content={
         "index_stats": stats,
         "storage_info": {
-            "uploads_dir": "storage/uploads",
-            "exports_dir": "storage/exports"
+            "uploads_dir": str(settings.uploads_dir),
+            "exports_dir": str(settings.exports_dir)
         }
     })
 

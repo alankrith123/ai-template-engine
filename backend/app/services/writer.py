@@ -3,12 +3,14 @@ import json
 from typing import Dict, List, Any, Optional, Tuple
 import re
 
+from app.config import settings
+
 class WriterService:
     """Service for generating content using Mistral via Ollama."""
     
-    def __init__(self, ollama_url: str = "http://localhost:11434"):
+    def __init__(self, ollama_url: str = settings.ollama_url):
         self.ollama_url = ollama_url
-        self.model_name = "phi3:mini"
+        self.model_name = settings.ollama_model
     
     def check_ollama_connection(self) -> bool:
         """Check if Ollama is running and Phi-3 model is available."""
@@ -17,7 +19,7 @@ class WriterService:
             if response.status_code == 200:
                 models = response.json().get("models", [])
                 for model in models:
-                    if "phi3" in model.get("name", "").lower():
+                    if model.get("name", "").split(":")[0] == self.model_name.split(":")[0]:
                         return True
             return False
         except Exception as e:
@@ -42,7 +44,7 @@ class WriterService:
         if not self.check_ollama_connection():
             return {
                 "success": False,
-                "error": "Ollama/Phi-3 not available. Please ensure Ollama is running with Phi-3 model.",
+                "error": "Ollama model not available. Start Ollama and pull the configured model (OLLAMA_MODEL).",
                 "text": "",
                 "citations": []
             }
@@ -65,7 +67,7 @@ class WriterService:
                         "max_tokens": 150
                     }
                 },
-                timeout=90  # Increased timeout to 90 seconds
+                timeout=settings.llm_timeout_seconds
             )
             if response.status_code == 200:
                 result = response.json()

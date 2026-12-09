@@ -3,12 +3,14 @@ import json
 from typing import Dict, Any, Optional
 import re
 
+from app.config import settings
+
 class TemplateEditorService:
     """Service for editing templates using Mistral via Ollama."""
     
-    def __init__(self, ollama_url: str = "http://localhost:11434"):
+    def __init__(self, ollama_url: str = settings.ollama_url):
         self.ollama_url = ollama_url
-        self.model_name = "mistral"
+        self.model_name = settings.ollama_model
         self.scope_context = {}  # Store scope clarification context
     
     def check_ollama_connection(self) -> bool:
@@ -18,7 +20,7 @@ class TemplateEditorService:
             if response.status_code == 200:
                 models = response.json().get("models", [])
                 for model in models:
-                    if "mistral" in model.get("name", "").lower():
+                    if model.get("name", "").split(":")[0] == self.model_name.split(":")[0]:
                         return True
             return False
         except Exception as e:
@@ -39,7 +41,7 @@ class TemplateEditorService:
         if not self.check_ollama_connection():
             return {
                 "success": False,
-                "error": "Ollama/Mistral not available. Please ensure Ollama is running with Mistral model.",
+                "error": "Ollama model not available. Start Ollama and pull the configured model (OLLAMA_MODEL).",
                 "template": template_json
             }
         
@@ -60,7 +62,7 @@ class TemplateEditorService:
                         "max_tokens": 1000  # Limit output size
                     }
                 },
-                timeout=60  # Increased timeout to 60 seconds
+                timeout=settings.llm_timeout_seconds
             )
             
             if response.status_code == 200:

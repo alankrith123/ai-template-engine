@@ -7,6 +7,8 @@ from typing import Dict, List, Any, Optional
 import os
 from datetime import datetime
 
+from app.config import settings
+
 class PptxExporter:
     """Handles exporting generated content to PPTX format."""
     
@@ -57,7 +59,7 @@ class PptxExporter:
         
         # Save presentation
         filename = self._generate_filename(template_data.get('title', 'presentation'), 'pptx')
-        filepath = os.path.join('storage', 'exports', filename)
+        filepath = str(settings.exports_dir / filename)
         os.makedirs(os.path.dirname(filepath), exist_ok=True)
         
         prs.save(filepath)

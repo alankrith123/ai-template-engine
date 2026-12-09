@@ -4,6 +4,8 @@ from pydantic import BaseModel
 from typing import Dict, Any, List, Optional
 import os
 
+from app.config import settings
+
 from app.utils.docx_exporter import DocxExporter
 from app.utils.pptx_exporter import PptxExporter
 from app.utils.citations import citation_manager
@@ -207,7 +209,7 @@ async def download_file(filename: str):
         filename: Name of the file to download
     """
     try:
-        file_path = os.path.join("storage", "exports", filename)
+        file_path = str(settings.exports_dir / filename)
         
         if not os.path.exists(file_path):
             raise HTTPException(status_code=404, detail="File not found")
@@ -235,7 +237,7 @@ async def list_exported_files():
     List all exported files in the exports directory.
     """
     try:
-        exports_dir = os.path.join("storage", "exports")
+        exports_dir = str(settings.exports_dir)
         
         if not os.path.exists(exports_dir):
             return JSONResponse(content={
@@ -277,7 +279,7 @@ async def delete_exported_file(filename: str):
         filename: Name of the file to delete
     """
     try:
-        file_path = os.path.join("storage", "exports", filename)
+        file_path = str(settings.exports_dir / filename)
         
         if not os.path.exists(file_path):
             raise HTTPException(status_code=404, detail="File not found")

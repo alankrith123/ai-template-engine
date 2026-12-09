@@ -1,0 +1,8 @@
+# Optional extras. The app runs without them and skips these file types.
+
+# Text from images (OCR). PaddleOCR also needs paddlepaddle: https://www.paddlepaddle.org.cn/en/install
+paddleocr==2.9.1
+
+# Transcripts from audio and video. Video also needs the ffmpeg program on PATH.
+faster-whisper==1.1.0
+ffmpeg-python==0.2.0

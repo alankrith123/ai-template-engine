@@ -152,7 +152,7 @@ async def check_template_service_health():
             "ollama_connected": is_connected,
             "model": template_editor_service.model_name,
             "status": "healthy" if is_connected else "degraded",
-            "message": "Connected to Ollama/Mistral" if is_connected else "Ollama/Mistral not available"
+            "message": "Connected to Ollama" if is_connected else "Ollama model not available"
         })
     
     except Exception as e:

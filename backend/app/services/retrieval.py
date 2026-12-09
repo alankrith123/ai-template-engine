@@ -6,20 +6,21 @@ import json
 import os
 import pickle
 
+from app.config import settings
 from app.services.ingestion import DocumentChunk
 
 class RetrievalService:
     """Handles document indexing and retrieval using FAISS."""
     
-    def __init__(self, model_name: str = "all-MiniLM-L6-v2"):
+    def __init__(self, model_name: str = settings.embedding_model):
         self.model = SentenceTransformer(model_name)
         self.embedding_dim = self.model.get_sentence_embedding_dimension()
         
         # Initialize FAISS index
         self.index = faiss.IndexFlatIP(self.embedding_dim)  # Inner product for cosine similarity
         self.chunk_metadata: List[Dict[str, Any]] = []
-        self.index_file = "storage/faiss_index.bin"
-        self.metadata_file = "storage/chunk_metadata.pkl"
+        self.index_file = str(settings.storage_dir / "faiss_index.bin")
+        self.metadata_file = str(settings.storage_dir / "chunk_metadata.pkl")
         
         # Load existing index if available
         self._load_index()
@@ -251,7 +252,7 @@ class RetrievalService:
     def _save_index(self) -> None:
         """Save FAISS index and metadata to disk."""
         try:
-            os.makedirs("storage", exist_ok=True)
+            os.makedirs(settings.storage_dir, exist_ok=True)
             
             # Save FAISS index
             faiss.write_index(self.index, self.index_file)

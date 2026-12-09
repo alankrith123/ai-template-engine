@@ -277,7 +277,7 @@ async def check_generate_service_health():
             "ollama_connected": is_connected,
             "model": writer_service.model_name,
             "status": "healthy" if is_connected else "degraded",
-            "message": "Connected to Ollama/Phi-3" if is_connected else "Ollama/Phi-3 not available",
+            "message": "Connected to Ollama" if is_connected else "Ollama model not available",
             "index_stats": index_stats,
             "citations_count": citation_manager.citation_counter
         })

@@ -7,6 +7,8 @@ from typing import Dict, List, Any, Optional
 import os
 from datetime import datetime
 
+from app.config import settings
+
 class DocxExporter:
     """Handles exporting generated content to DOCX format."""
     
@@ -87,7 +89,7 @@ class DocxExporter:
         
         # Save document
         filename = self._generate_filename(template_data.get('title', 'document'), 'docx')
-        filepath = os.path.join('storage', 'exports', filename)
+        filepath = str(settings.exports_dir / filename)
         os.makedirs(os.path.dirname(filepath), exist_ok=True)
         
         doc.save(filepath)

@@ -4,6 +4,8 @@ import hashlib
 from typing import BinaryIO, Tuple
 from pathlib import Path
 
+from app.config import settings
+
 def generate_file_id() -> str:
     """Generate a unique file ID."""
     return str(uuid.uuid4())
@@ -26,7 +28,7 @@ def save_uploaded_file(file_content: bytes, filename: str) -> Tuple[str, str]:
     file_id = generate_file_id()
     file_extension = Path(filename).suffix
     safe_filename = f"{file_id}{file_extension}"
-    file_path = os.path.join("storage", "uploads", safe_filename)
+    file_path = str(settings.uploads_dir / safe_filename)
     
     os.makedirs(os.path.dirname(file_path), exist_ok=True)
     
