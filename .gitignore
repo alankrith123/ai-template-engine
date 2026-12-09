@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Node / Next.js
+node_modules/
+.next/
+
+# Runtime data: uploaded files, search index, exports
+backend/storage/
+
+# Local environment
+.env
+.env.local
