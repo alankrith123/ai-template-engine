@@ -1,85 +1,31 @@
 @echo off
-echo ========================================
-echo AI Template Engine - Quick Setup
-echo ========================================
-echo.
+REM One-time local setup: backend virtual environment + frontend packages.
+cd /d "%~dp0"
 
-echo Checking prerequisites...
+where python >nul 2>&1 || (echo Python 3.10+ is required: https://python.org & exit /b 1)
+where node >nul 2>&1 || (echo Node.js 20.9+ is required: https://nodejs.org & exit /b 1)
 
-REM Check if Python is installed
-python --version >nul 2>&1
-if errorlevel 1 (
-    echo ERROR: Python is not installed or not in PATH
-    echo Please install Python 3.8+ from https://python.org
-    pause
-    exit /b 1
-)
-
-REM Check if Node.js is installed
-node --version >nul 2>&1
-if errorlevel 1 (
-    echo ERROR: Node.js is not installed or not in PATH
-    echo Please install Node.js 16+ from https://nodejs.org
-    pause
-    exit /b 1
-)
-
-REM Check if Ollama is running
-echo Checking Ollama connection...
-curl -s http://localhost:11434/api/tags >nul 2>&1
-if errorlevel 1 (
-    echo WARNING: Ollama is not running
-    echo Please install Ollama from https://ollama.ai and run:
-    echo   ollama serve
-    echo   ollama pull mistral
-    echo.
-    echo Continue anyway? (y/n)
-    set /p continue=
-    if /i not "%continue%"=="y" exit /b 1
-)
-
-echo.
-echo Setting up backend...
+echo ==^> Backend
 cd backend
+if not exist .venv python -m venv .venv
+call .venv\Scripts\activate
+python -m pip install --upgrade pip >nul
+REM CPU-only PyTorch is much smaller; remove the index URL if you want GPU support.
+pip install --index-url https://download.pytorch.org/whl/cpu torch==2.8.0 || exit /b 1
+pip install -r requirements-dev.txt || exit /b 1
+if not exist .env copy .env.example .env >nul
+call deactivate
+cd ..
 
-if not exist "venv" (
-    echo Creating virtual environment...
-    python -m venv venv
-)
-
-echo Activating virtual environment...
-call venv\Scripts\activate
-
-echo Installing Python dependencies...
-pip install -r requirements.txt
-
-echo.
-echo Setting up frontend...
-cd ..\frontend
-
-echo Installing Node.js dependencies...
-npm install
+echo ==^> Frontend
+cd frontend
+call npm ci --no-audit --no-fund || exit /b 1
+cd ..
 
 echo.
-echo ========================================
-echo Setup Complete!
-echo ========================================
+echo Setup complete. Start the app in two terminals:
+echo   1) backend\run.bat             (API on http://localhost:8000)
+echo   2) cd frontend ^&^& npm run dev  (app on http://localhost:3000)
 echo.
-echo To start the application:
-echo.
-echo 1. Backend (Terminal 1):
-echo    cd backend
-echo    run.bat
-echo.
-echo 2. Frontend (Terminal 2):
-echo    cd frontend
-echo    npm run dev
-echo.
-echo 3. Open browser:
-echo    http://localhost:3000
-echo.
-echo Make sure Ollama is running with:
-echo    ollama serve
-echo    ollama pull mistral
-echo.
-pause
+echo For a local model:   ollama pull gemma3
+echo For Gemini instead:  set GEMINI_API_KEY in backend\.env

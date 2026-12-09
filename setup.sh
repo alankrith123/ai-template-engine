@@ -1,81 +1,34 @@
-#!/bin/bash
+#!/usr/bin/env bash
+# One-time local setup: backend virtual environment + frontend packages.
+set -e
+cd "$(dirname "$0")"
 
-echo "========================================"
-echo "AI Template Engine - Quick Setup"
-echo "========================================"
-echo
+command -v python3 >/dev/null || { echo "Python 3.10+ is required: https://python.org"; exit 1; }
+command -v node >/dev/null || { echo "Node.js 20.9+ is required: https://nodejs.org"; exit 1; }
 
-echo "Checking prerequisites..."
-
-# Check if Python is installed
-if ! command -v python3 &> /dev/null; then
-    echo "ERROR: Python 3 is not installed"
-    echo "Please install Python 3.8+ from https://python.org"
-    exit 1
-fi
-
-# Check if Node.js is installed
-if ! command -v node &> /dev/null; then
-    echo "ERROR: Node.js is not installed"
-    echo "Please install Node.js 16+ from https://nodejs.org"
-    exit 1
-fi
-
-# Check if Ollama is running
-echo "Checking Ollama connection..."
-if ! curl -s http://localhost:11434/api/tags > /dev/null 2>&1; then
-    echo "WARNING: Ollama is not running"
-    echo "Please install Ollama from https://ollama.ai and run:"
-    echo "  ollama serve"
-    echo "  ollama pull mistral"
-    echo
-    read -p "Continue anyway? (y/n): " continue
-    if [[ ! $continue =~ ^[Yy]$ ]]; then
-        exit 1
-    fi
-fi
-
-echo
-echo "Setting up backend..."
+echo "==> Backend"
 cd backend
+[ -d .venv ] || python3 -m venv .venv
+source .venv/bin/activate
+pip install --upgrade pip >/dev/null
+# CPU-only PyTorch is much smaller; remove the index URL if you want GPU support.
+pip install --index-url https://download.pytorch.org/whl/cpu torch==2.8.0
+pip install -r requirements-dev.txt
+[ -f .env ] || cp .env.example .env
+deactivate
+cd ..
 
-if [ ! -d "venv" ]; then
-    echo "Creating virtual environment..."
-    python3 -m venv venv
-fi
+echo "==> Frontend"
+cd frontend
+npm ci --no-audit --no-fund
+cd ..
 
-echo "Activating virtual environment..."
-source venv/bin/activate
+cat <<'EOF'
 
-echo "Installing Python dependencies..."
-pip install -r requirements.txt
+Setup complete. Start the app in two terminals:
+  1) ./backend/run.sh            (API on http://localhost:8000)
+  2) cd frontend && npm run dev  (app on http://localhost:3000)
 
-echo
-echo "Setting up frontend..."
-cd ../frontend
-
-echo "Installing Node.js dependencies..."
-npm install
-
-echo
-echo "========================================"
-echo "Setup Complete!"
-echo "========================================"
-echo
-echo "To start the application:"
-echo
-echo "1. Backend (Terminal 1):"
-echo "   cd backend"
-echo "   ./run.sh"
-echo
-echo "2. Frontend (Terminal 2):"
-echo "   cd frontend"
-echo "   npm run dev"
-echo
-echo "3. Open browser:"
-echo "   http://localhost:3000"
-echo
-echo "Make sure Ollama is running with:"
-echo "   ollama serve"
-echo "   ollama pull mistral"
-echo
+For a local model:   ollama pull gemma3
+For Gemini instead:  set GEMINI_API_KEY in backend/.env
+EOF
