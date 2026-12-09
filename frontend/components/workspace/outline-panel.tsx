@@ -15,11 +15,13 @@ const SUGGESTIONS = ["Add a Risks section after the analysis", "Make every secti
 export function OutlinePanel({
   project,
   busy,
+  aiReady = true,
   liveSectionId,
   onGenerate,
 }: {
   project: Project;
   busy: boolean;
+  aiReady?: boolean;
   liveSectionId?: string;
   onGenerate: (sectionIds: string[]) => void;
 }) {
@@ -75,7 +77,7 @@ export function OutlinePanel({
           <Plus className="h-4 w-4" /> Add section
         </Button>
       </div>
-      <OutlineAssistant project={project} />
+      <OutlineAssistant project={project} disabled={!aiReady} />
     </div>
   );
 }
@@ -183,7 +185,7 @@ function SectionCard({
   );
 }
 
-function OutlineAssistant({ project }: { project: Project }) {
+function OutlineAssistant({ project, disabled }: { project: Project; disabled?: boolean }) {
   const queryClient = useQueryClient();
   const [instruction, setInstruction] = useState("");
   const [reply, setReply] = useState<string | null>(null);
@@ -213,12 +215,12 @@ function OutlineAssistant({ project }: { project: Project }) {
           value={instruction}
           onChange={(e) => setInstruction(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && submit(e)}
-          placeholder="Ask AI to change the outline…"
+          placeholder={disabled ? "The AI model is unavailable" : "Ask AI to change the outline…"}
           className="min-h-11 resize-none pr-11"
           rows={1}
-          disabled={assist.isPending}
+          disabled={assist.isPending || disabled}
         />
-        <Button type="submit" size="icon-sm" className="absolute right-2 bottom-2" loading={assist.isPending} disabled={instruction.trim().length < 2}>
+        <Button type="submit" size="icon-sm" className="absolute right-2 bottom-2" loading={assist.isPending} disabled={disabled || instruction.trim().length < 2}>
           {!assist.isPending && <Send className="h-3.5 w-3.5" />}
         </Button>
       </form>

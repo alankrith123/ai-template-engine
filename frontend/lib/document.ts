@@ -48,3 +48,23 @@ export function referenceLabel(ref: Pick<Reference, "filename" | "location">): s
 export function wordCount(markdown: string): number {
   return markdown.replace(/\[\^\d+\]/g, "").split(/\s+/).filter(Boolean).length;
 }
+
+/** The whole document as Markdown with footnote-style references (GitHub renders [^n] footnotes). */
+export function toMarkdown(project: { name: string; description: string; sections: Section[] }): string {
+  const { sections, references } = assemble(project.sections);
+  const parts = [`# ${project.name}`];
+  if (project.description) parts.push(project.description);
+  for (const { section, text } of sections) parts.push(`## ${section.title}`, text || "_Not written yet._");
+  if (references.length) parts.push("## References", references.map((r) => `[^${r.number}]: ${referenceLabel(r)}`).join("\n"));
+  return parts.join("\n\n") + "\n";
+}
+
+/** Readable plain text: no Markdown emphasis, citations as [n]. */
+export function toPlainText(markdown: string): string {
+  return markdown
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/(^|\s)[*_](\S[^*_\n]*?)[*_](?=\W|$)/gm, "$1$2")
+    .replace(/^#{1,6}\s+/gm, "")
+    .replace(/\s*\[\^(\d+)\]/g, " [$1]")
+    .trim();
+}

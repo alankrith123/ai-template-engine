@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Badge, EmptyState, Spinner } from "@/components/ui/primitives";
 import { api, type DocumentInfo, type Project } from "@/lib/api";
 import { cn, formatBytes } from "@/lib/utils";
+import { SourceSearch } from "./source-search";
 
 const ACCEPT = ".pdf,.pptx,.xlsx,.csv,.docx,.txt,.md,.jpg,.jpeg,.png,.bmp,.mp3,.wav,.m4a,.mp4,.mov,.avi";
 
@@ -137,6 +138,7 @@ export function SourcesPanel({ project }: { project: Project }) {
               );
             })}
           </ul>
+          {ready.length > 0 && <SourceSearch projectId={project.id} />}
         </>
       )}
     </div>

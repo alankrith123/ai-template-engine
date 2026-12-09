@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, BookOpen, Files, ListTree, Sparkles, Square } from "lucide-react";
+import { ArrowLeft, BookOpen, Files, ListTree, Sparkles, Square, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, EmptyState, Skeleton } from "@/components/ui/primitives";
@@ -26,6 +26,8 @@ export function Workspace({ projectId }: { projectId: string }) {
     refetchInterval: (q) => (q.state.data?.documents.some((d) => d.status === "queued" || d.status === "processing") ? 1500 : false),
   });
   const gen = useGeneration(projectId);
+  const { data: llm } = useQuery({ queryKey: ["llm-status"], queryFn: api.llmStatus, refetchInterval: 30_000 });
+  const aiReady = llm?.ready ?? true; // don't block while the first check is in flight
 
   if (isLoading) return <WorkspaceSkeleton />;
   if (error || !project) {
@@ -72,8 +74,8 @@ export function Workspace({ projectId }: { projectId: string }) {
           ) : (
             <Button
               onClick={() => gen.generate(unwritten.length ? unwritten : sections.map((s) => s.id))}
-              disabled={!hasDocs || !sections.length}
-              title={hasDocs ? undefined : "Upload a source document first"}
+              disabled={!hasDocs || !sections.length || !aiReady}
+              title={!aiReady ? "The AI model is unavailable" : hasDocs ? undefined : "Upload a source document first"}
             >
               <Sparkles className="h-4 w-4" />
               <span className="hidden sm:inline">
@@ -84,6 +86,15 @@ export function Workspace({ projectId }: { projectId: string }) {
           <ExportMenu project={project} disabled={gen.busy} />
         </div>
       </div>
+
+      {!aiReady && llm && (
+        <div className="flex items-center gap-2 border-b border-warning/30 bg-warning-soft px-4 py-2 text-sm text-warning sm:px-6">
+          <TriangleAlert className="h-4 w-4 shrink-0" />
+          <span>
+            <span className="font-medium">The AI model isn&apos;t available, so writing is paused.</span> {llm.detail}
+          </span>
+        </div>
+      )}
 
       {/* Tabs on small screens */}
       <div className="flex border-b border-border lg:hidden">
@@ -109,10 +120,10 @@ export function Workspace({ projectId }: { projectId: string }) {
           <SourcesPanel project={project} />
         </Panel>
         <Panel {...panels.outline} className={cn("lg:flex lg:w-[340px] xl:w-[380px]", tab === "outline" ? "flex flex-1 lg:flex-none" : "hidden")}>
-          <OutlinePanel project={project} busy={gen.busy} liveSectionId={gen.live?.sectionId} onGenerate={gen.generate} />
+          <OutlinePanel project={project} busy={gen.busy || !aiReady} aiReady={aiReady} liveSectionId={gen.live?.sectionId} onGenerate={gen.generate} />
         </Panel>
         <Card className={cn("min-w-0 flex-1 overflow-y-auto lg:block", tab === "document" ? "block" : "hidden")}>
-          <DocumentView project={project} live={gen.live} queue={gen.queue} busy={gen.busy} onGenerate={gen.generate} />
+          <DocumentView project={project} live={gen.live} queue={gen.queue} busy={gen.busy || !aiReady} onGenerate={gen.generate} />
         </Card>
       </div>
     </div>

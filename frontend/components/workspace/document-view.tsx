@@ -2,13 +2,13 @@
 
 import { useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { BookOpen, Check, FileText, PenLine, Pencil, RotateCcw, Sparkles, X } from "lucide-react";
+import { BookOpen, Check, Copy, FileText, PenLine, Pencil, RotateCcw, Sparkles, X } from "lucide-react";
 import { toast } from "sonner";
 import { Markdown, type CitationInfo } from "@/components/markdown";
 import { Button } from "@/components/ui/button";
 import { Badge, EmptyState, Textarea } from "@/components/ui/primitives";
 import { api, type Project, type Section } from "@/lib/api";
-import { assemble, referenceLabel, wordCount } from "@/lib/document";
+import { assemble, referenceLabel, toPlainText, wordCount } from "@/lib/document";
 import type { LiveGeneration } from "./use-generation";
 
 export function DocumentView({
@@ -148,6 +148,23 @@ function SectionBlock({
         {queued && <Badge>Queued</Badge>}
         {!live && editing === null && (
           <div className="ml-auto flex gap-1 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+            {text && (
+              <Button
+                variant="ghost"
+                size="sm"
+                title="Copy as plain text"
+                onClick={() =>
+                  navigator.clipboard.writeText(`${section.title}
+
+${toPlainText(text)}`).then(
+                    () => toast.success("Section copied"),
+                    () => toast.error("Your browser blocked clipboard access"),
+                  )
+                }
+              >
+                <Copy className="h-3.5 w-3.5" /> Copy
+              </Button>
+            )}
             {text && (
               <Button variant="ghost" size="sm" onClick={() => setEditing(section.content)}>
                 <Pencil className="h-3.5 w-3.5" /> Edit
